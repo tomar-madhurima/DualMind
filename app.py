@@ -113,7 +113,8 @@ if user_message:
     st.session_state.history[mode].append({"role": "assistant", "content": reply})
 
     try:
-        storage.save_history(mode, st.session_state.history[mode])
+        storage.append_message(mode, "user", user_message)
+        storage.append_message(mode, "assistant", reply)
     except Exception as e:
         st.warning(f"Response shown, but couldn't save to Supabase: {e}")
 
@@ -121,14 +122,13 @@ with st.sidebar:
     st.subheader("About")
     st.write(
         "DualLens v1 — a minimal two-mode chatbot. Each mode is just a "
-        "different system prompt sent to the same model. Conversation "
-        "history is persisted to Supabase, so it survives "
-        "closing and reopening the app."
+        "different system prompt sent to the same model. Every message is "
+        "permanently saved to Supabase as you send it."
     )
-    if st.button("Clear this mode's conversation"):
+    if st.button("Clear this mode's conversation (this screen only)"):
         st.session_state.history[mode] = []
-        try:
-            storage.clear_history(mode)
-        except Exception as e:
-            st.warning(f"Cleared locally, but couldn't clear Supabase: {e}")
+        st.caption(
+            "Cleared from view. Nothing was deleted from Supabase — "
+            "reloading the page will bring the full history back."
+        )
         st.rerun()
